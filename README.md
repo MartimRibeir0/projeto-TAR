@@ -2,8 +2,6 @@
 
 Projeto da unidade curricular **Tópicos Avançados de Redes** (Engenharia Informática, 3.º ano, 2025/26).
 
-**Autor:** Martim Ribeiro — 2231018
-
 Planeamento, desenho, configuração e documentação de uma rede com vários ISPs interligados em níveis hierárquicos (Tier 1, Tier 2 e Tier 3), com serviços MPLS VPN L3 para um cliente empresarial com Sede e Filiais.
 
 📄 **Enunciado:** [TAR - Projeto - Enunciado_pt_2526.pdf](<TAR - Projeto - Enunciado_pt_2526 (1) (1).pdf>)

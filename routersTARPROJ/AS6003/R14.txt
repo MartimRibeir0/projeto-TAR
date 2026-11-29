@@ -1,0 +1,164 @@
+hostname R14
+no ip domain-lookup
+
+ipv6 unicast-routing
+mpls ip
+
+! QOS
+ip access-list extended ROUTING_PROTOCOLS
+permit tcp any any eq bgp
+permit tcp any eq bgp any
+permit udp any any eq rip
+permit udp any eq rip any
+
+class-map match-any CONTROL-TRAFFIC
+match access-group name ROUTING_PROTOCOLS
+match ip precedence 6
+match ip dscp cs6
+
+class-map match-any VOICE
+match ip precedence 5
+match ip dscp ef
+
+class-map match-any CRITICAL-DATA
+match ip precedence 3
+match ip dscp af31
+
+policy-map INTERNAL_QOS_OUTPUT
+class VOICE
+priority percent 10
+class CONTROL-TRAFFIC
+bandwidth percent 5
+class CRITICAL-DATA
+bandwidth percent 20
+class class-default
+fair-queue
+
+
+interface Loopback0
+description LO_R14
+ip address 10.82.33.4 255.255.255.255
+ipv6 address 2001:1482:6003:0::4/128
+ipv6 address FE80::14 link-local
+ipv6 rip AS6003 enable
+
+interface FastEthernet0/0
+description LINK_R13
+ip address 10.82.33.41 255.255.255.252
+ipv6 address 2001:1482:6003:3::1/64
+ipv6 address FE80::14 link-local
+ipv6 rip AS6003 enable
+mpls ip
+service-policy output INTERNAL_QOS_OUTPUT
+no shutdown
+
+
+interface FastEthernet0/1
+description LINK_R15
+ip address 10.82.33.101 255.255.255.252
+ipv6 address 2001:1482:6003:4::1/64
+ipv6 address FE80::14 link-local
+ipv6 rip AS6003 enable
+service-policy output INTERNAL_QOS_OUTPUT
+no shutdown
+
+router rip
+version 2
+no auto-summary
+network 10.82.33.0
+network 10.82.33.40
+network 10.82.33.48
+redistribute bgp 6003 metric 5
+
+ipv6 router rip AS6003
+redistribute bgp 6003 metric 5
+
+router bgp 6003
+bgp router-id 10.82.33.4
+
+
+!iBGP
+
+!R11 
+neighbor 10.82.33.1 remote-as 6003
+neighbor 10.82.33.1 update-source Loopback0
+neighbor 10.82.33.1 password TAR2025
+
+neighbor 2001:1482:6003:0::1 remote-as 6003
+neighbor 2001:1482:6003:0::1 update-source Loopback0
+neighbor 2001:1482:6003:0::1 password TAR2025
+ 
+!R12 
+neighbor 10.82.33.2 remote-as 6003
+neighbor 10.82.33.2 update-source Loopback0
+neighbor 10.82.33.2 password TAR2025
+
+neighbor 2001:1482:6003:0::2 remote-as 6003
+neighbor 2001:1482:6003:0::2 update-source Loopback0
+neighbor 2001:1482:6003:0::2 password TAR2025
+ 
+!R13 
+neighbor 10.82.33.3 remote-as 6003
+neighbor 10.82.33.3 update-source Loopback0
+neighbor 10.82.33.3 password TAR2025
+ 
+neighbor 2001:1482:6003:0::3 remote-as 6003
+neighbor 2001:1482:6003:0::3 update-source Loopback0
+neighbor 2001:1482:6003:0::3 password TAR2025
+
+
+!eBGP 
+!R15
+neighbor 10.82.33.102 remote-as 65003
+neighbor 10.82.33.102 password TAR2025
+neighbor 10.82.33.102 ttl-security hops 1
+ 
+neighbor 2001:1482:6003:4::2 remote-as 65003
+neighbor 2001:1482:6003:4::2 password TAR2025
+neighbor 2001:1482:6003:4::2 ttl-security hops 1
+
+address-family ipv4
+
+network 10.82.33.100 mask 255.255.255.252
+ 
+!R11
+neighbor 10.82.33.1 activate
+neighbor 10.82.33.1 next-hop-self
+
+!R12 
+neighbor 10.82.33.2 activate
+neighbor 10.82.33.2 next-hop-self
+
+!R13  
+neighbor 10.82.33.3 activate
+neighbor 10.82.33.3 next-hop-self
+  
+!R15
+neighbor 10.82.33.102 activate
+ 
+exit-address-family
+
+
+address-family ipv6
+
+network 2001:1482:6003:4::/64
+ 
+!R11
+neighbor 2001:1482:6003:0::1 activate
+neighbor 2001:1482:6003:0::1 next-hop-self
+
+!R12
+neighbor 2001:1482:6003:0::2 activate
+neighbor 2001:1482:6003:0::2 next-hop-self
+
+!R13  
+neighbor 2001:1482:6003:0::3 activate
+neighbor 2001:1482:6003:0::3 next-hop-self
+ 
+!R15
+neighbor 2001:1482:6003:4::2 activate
+
+exit-address-family
+
+end
+wr

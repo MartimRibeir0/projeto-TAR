@@ -1,0 +1,72 @@
+2231018 - Martim Salvador Neves Ribeiro
+============================================================================
+
+TIER 1
+
+Estrutura Tier 1:
+	Area 0 backbone: Routers de Core R30, R28, R31, R29
+	Area 65010 Stub: R34
+	Area 65020 Standard: R27, R26
+	Area 65030 Totally Stub: R32, R33, R35
+	Area 65040 Standard: R23
+	Area 65050 NSSA: R36
+	
+Backbone - OSPFv2, OSPFv3, MPLS LDP e BGP
+Totally Stubby - OSPFv2, OSPFv3, MPLS LDP e BGP
+Stub - OSPFv2 & OSPFv3 MPLS LDP e BGP
+Area 65040 Standard - OSPFv2 , OSPFv3, MPLS LDP e BGP
+Area 65020 Standard - OSPFv2 , OSPFv3, MPLS LDP e BGP
+NSSA - OSPFV3-AF, MPLS LDP e BGP
+
+QOS implementado na Area 65030 Totally Stub, Area 65050 NSSA e Area 65010 Stub.
+
+R27 (Ligação ao AS220)
+Segurança BGP: Tem Password (MD5) e TTL-Security configurados
+
+R26 (Ligação ao AS221)
+Engenharia de Tráfego: (eBGP Multihop)
+R23 (Ligação ao AS222)
+Engenharia de Tráfego: (eBGP Multihop)
+
+=====================================================================
+Tier 2 e 3
+
+AS6004
+
+	OSPFv2
+	OSPFv3
+	QOS
+	
+	Segurança:
+	R16
+	Autenticação MD5 (Neighbor Password):
+	TTL Security (GTSM):
+	Limite de Prefixos (Max-Prefix):
+	
+AS6003
+	
+	RIP
+	RIPNG
+	QOS
+	Weight: Configurado no AS 6003 (R11)
+
+	Segurança:
+	R11
+	Autenticação MD5 (Neighbor Password):
+	TTL Security (GTSM):
+	Limite de Rotas (Max-Prefix):
+
+AS6002
+	OSPFV3-AF
+	VPNs Layer 3
+	
+	MED: Configurado no AS 6002
+
+AS6001
+	OSPFv2
+	OSPFv3
+	MPLS
+	VPNs Layer 3	
+	
+	Local Preference: Configurado no AS 6001 (R1) 
+

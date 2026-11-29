@@ -1,0 +1,168 @@
+! Configurações Globais
+hostname R16
+no service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no aaa new-model
+no ip icmp rate-limit unreachable
+no ip domain lookup
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+redundancy
+ip tcp synwait-time 5
+no cdp log mismatch duplex
+
+! Listas de Prefixos (IPV4 e IPV6)
+ip prefix-list FILTRO_IN_V4 seq 5 permit 10.18.0.0/16 le 32
+ip prefix-list FILTRO_IN_V4 seq 10 deny 0.0.0.0/0 le 32
+
+ipv6 prefix-list FILTRO_IN_V6 seq 5 permit 2001:1018::/32 le 128
+ipv6 prefix-list FILTRO_IN_V6 seq 10 deny ::/0 le 128
+
+! Route Maps
+route-map RM_SAIDA_MED_BAIXO permit 10
+ set metric 50
+!
+route-map RM_SAIDA_MED_ALTO permit 10
+ set metric 100
+!
+route-map RM_ENTRADA_PRIMARIO permit 10
+ set local-preference 200
+ set weight 1000
+!
+route-map RM_ENTRADA_BACKUP permit 10
+ set local-preference 100
+ set weight 0
+!
+
+! Interfaces
+interface Loopback0
+ description GERENCIA_E_ROUTER_ID
+ ip address 10.18.31.16 255.255.255.255
+ ipv6 address FE80::16 link-local
+ ipv6 address 2001:1018:6004::16/128
+ ipv6 ospf 1 area 0
+!
+interface FastEthernet0/0
+ description Link to R22 (AS221) - PRIMARIO
+ ip address 10.18.22.10 255.255.255.252
+ duplex auto
+ speed auto
+ ipv6 address FE80::16 link-local
+ ipv6 address 2001:1018:221:5::2/64
+ no shutdown
+!
+interface FastEthernet0/1
+ description Link to R24 (AS222) - BACKUP
+ ip address 10.18.22.14 255.255.255.252
+ duplex auto
+ speed auto
+ ipv6 address FE80::16 link-local
+ ipv6 address 2001:1018:222:4::2/64
+ no shutdown
+!
+interface FastEthernet1/0
+ description Link to Core R18
+ ip address 10.18.31.1 255.255.255.252
+ duplex auto
+ speed auto
+ ipv6 address FE80::16 link-local
+ ipv6 address 2001:1018:6004:1::1/64
+ ipv6 ospf 1 area 0
+ no shutdown
+!
+interface FastEthernet1/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet2/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet2/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+
+! OSPF (IPv4 e IPv6)
+router ospf 1
+ router-id 10.18.31.16
+ network 10.18.31.0 0.0.0.3 area 0
+ network 10.18.31.16 0.0.0.0 area 0
+!
+ipv6 router ospf 1
+ router-id 10.18.31.16
+!
+
+! BGP
+router bgp 6004
+ bgp router-id 10.18.31.16
+ bgp log-neighbor-changes
+ no bgp default ipv4-unicast
+ neighbor 10.18.22.9 remote-as 221
+ neighbor 10.18.22.9 password PROJETO_SECRET
+ neighbor 10.18.22.13 remote-as 222
+ neighbor 10.18.22.13 password PROJETO_SECRET
+ neighbor 10.18.32.18 remote-as 6004
+ neighbor 10.18.32.18 update-source Loopback0
+ neighbor 2001:1018:221:5::1 remote-as 221
+ neighbor 2001:1018:221:5::1 password PROJETO_SECRET
+ neighbor 2001:1018:222:4::1 remote-as 222
+ neighbor 2001:1018:222:4::1 password PROJETO_SECRET
+ neighbor 2001:1018:6004::18 remote-as 6004
+ neighbor 2001:1018:6004::18 update-source Loopback0
+ !
+ address-family ipv4
+  redistribute ospf 1 match internal external 1 external 2
+  neighbor 10.18.22.9 activate
+  neighbor 10.18.22.9 prefix-list FILTRO_IN_V4 in
+  neighbor 10.18.22.9 route-map RM_ENTRADA_PRIMARIO in
+  neighbor 10.18.22.9 route-map RM_SAIDA_MED_BAIXO out
+  neighbor 10.18.22.13 activate
+  neighbor 10.18.22.13 prefix-list FILTRO_IN_V4 in
+  neighbor 10.18.22.13 route-map RM_ENTRADA_BACKUP in
+  neighbor 10.18.22.13 route-map RM_SAIDA_MED_ALTO out
+  neighbor 10.18.32.18 activate
+  neighbor 10.18.32.18 next-hop-self
+ exit-address-family
+ !
+ address-family ipv6
+  neighbor 2001:1018:221:5::1 activate
+  neighbor 2001:1018:221:5::1 prefix-list FILTRO_IN_V6 in
+  neighbor 2001:1018:221:5::1 route-map RM_ENTRADA_PRIMARIO in
+  neighbor 2001:1018:221:5::1 route-map RM_SAIDA_MED_BAIXO out
+  neighbor 2001:1018:222:4::1 activate
+  neighbor 2001:1018:222:4::1 prefix-list FILTRO_IN_V6 in
+  neighbor 2001:1018:222:4::1 route-map RM_ENTRADA_BACKUP in
+  neighbor 2001:1018:222:4::1 route-map RM_SAIDA_MED_ALTO out
+  neighbor 2001:1018:6004::18 activate
+  neighbor 2001:1018:6004::18 next-hop-self
+ exit-address-family
+!
+
+! Gestão e Linhas
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ login
+ transport input all
+!
+end

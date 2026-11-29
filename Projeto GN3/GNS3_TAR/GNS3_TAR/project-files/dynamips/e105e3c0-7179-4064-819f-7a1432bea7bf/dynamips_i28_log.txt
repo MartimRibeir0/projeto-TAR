@@ -1,0 +1,51 @@
+Dec 25 09:25:50.118 HYPERVISOR: Release 0.2.14-x86/Windows (tag 2014092320)
+Dec 25 09:25:50.119 HYPERVISOR: Started on IP = localhost, TCP port = 65253.
+Dec 25 09:25:50.126 HYPERVISOR: exec_cmd: hypervisor version 
+Dec 25 09:25:50.127 HYPERVISOR: exec_cmd: hypervisor working_dir C:\Users\marti\Desktop\projetoTAR\project-files\dynamips 
+Dec 25 09:25:50.127 GENERAL: working_dir=C:\Users\marti\Desktop\projetoTAR\project-files\dynamips
+Dec 25 09:25:50.127 HYPERVISOR: exec_cmd: hypervisor working_dir C:\Users\marti\Desktop\projetoTAR\project-files\dynamips\efd22082-20e1-4f29-9a77-b8989e2c2b36 
+Dec 25 09:25:50.127 GENERAL: working_dir=C:\Users\marti\Desktop\projetoTAR\project-files\dynamips\efd22082-20e1-4f29-9a77-b8989e2c2b36
+Dec 25 09:25:50.128 HYPERVISOR: exec_cmd: vm create R28 26 c7200 
+Dec 25 09:25:50.128 VM: VM R28 created.
+Dec 25 09:25:50.129 HYPERVISOR: exec_cmd: vm set_con_tcp_port R28 2009 
+Dec 25 09:25:50.129 HYPERVISOR: exec_cmd: c7200 get_mac_addr R28 
+Dec 25 09:25:50.129 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:25:50.129 HYPERVISOR: exec_cmd: vm slot_add_binding R28 0 0 C7200-IO-FE 
+Dec 25 09:25:50.129 HYPERVISOR: exec_cmd: vm set_disk0 R28 0 
+Dec 25 09:25:50.129 HYPERVISOR: exec_cmd: vm set_exec_area R28 64 
+Dec 25 09:25:50.130 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:25:50.130 HYPERVISOR: exec_cmd: vm set_idle_pc R28 0x60189224 
+Dec 25 09:25:50.131 HYPERVISOR: exec_cmd: vm set_ios R28 C:/Users/marti/Desktop/TAR/c7200-adventerprisek9-mz.152-4.M10/c7200-adventerprisek9-mz.152-4.M10.image 
+Dec 25 09:25:50.131 HYPERVISOR: exec_cmd: c7200 set_mac_addr R28 ca1a.b064.0000 
+Dec 25 09:25:50.131 HYPERVISOR: exec_cmd: vm set_nvram R28 512 
+Dec 25 09:25:50.131 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:25:50.131 HYPERVISOR: exec_cmd: vm slot_remove_binding R28 0 0 
+Dec 25 09:25:50.131 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:25:50.132 HYPERVISOR: exec_cmd: vm slot_add_binding R28 0 0 C7200-IO-2FE 
+Dec 25 09:25:50.132 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:25:50.132 HYPERVISOR: exec_cmd: vm slot_add_binding R28 1 0 PA-2FE-TX 
+Dec 25 09:25:50.132 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:25:50.132 HYPERVISOR: exec_cmd: vm slot_add_binding R28 2 0 PA-2FE-TX 
+Dec 25 09:26:06.242 HYPERVISOR: exec_cmd: nio create_udp udp-c318ed66-0858-4e55-9eb6-3d4921945964 11222 127.0.0.1 11223 
+Dec 25 09:26:06.574 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R28 0 0 udp-c318ed66-0858-4e55-9eb6-3d4921945964 
+Dec 25 09:26:06.574 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:26:07.620 HYPERVISOR: exec_cmd: nio create_udp udp-a4fa2120-32ec-4107-803e-2403a5c5a1c1 11234 127.0.0.1 11235 
+Dec 25 09:26:07.625 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R28 1 1 udp-a4fa2120-32ec-4107-803e-2403a5c5a1c1 
+Dec 25 09:26:07.625 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:26:07.819 HYPERVISOR: exec_cmd: nio create_udp udp-cacc34eb-dd79-4834-a78a-2650e93ab076 11246 127.0.0.1 11247 
+Dec 25 09:26:07.822 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R28 2 0 udp-cacc34eb-dd79-4834-a78a-2650e93ab076 
+Dec 25 09:26:07.823 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 09:26:08.310 HYPERVISOR: exec_cmd: nio create_udp udp-82773215-cf74-4182-8ae2-1b4c77f386df 11276 127.0.0.1 11277 
+Dec 25 09:26:08.312 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R28 0 1 udp-82773215-cf74-4182-8ae2-1b4c77f386df 
+Dec 25 09:26:08.313 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 23:46:04.180 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 23:46:04.180 HYPERVISOR: exec_cmd: vm extract_config R28 
+Dec 25 23:46:18.626 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 23:46:18.627 HYPERVISOR: exec_cmd: vm extract_config R28 
+Dec 25 23:46:19.010 HYPERVISOR: exec_cmd: vm get_status R28 
+Dec 25 23:46:19.013 HYPERVISOR: exec_cmd: vm extract_config R28 
+Dec 25 23:46:19.014 HYPERVISOR: exec_cmd: vm delete R28 
+Dec 25 23:46:19.015 VM: VM R28 destroyed.
+Dec 25 23:46:19.016 HYPERVISOR: exec_cmd: hypervisor stop 
+Dec 25 23:46:19.465 HYPERVISOR: Stopped.
+Dec 25 23:46:19.465 GENERAL: reset done.

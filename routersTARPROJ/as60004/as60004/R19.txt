@@ -1,0 +1,78 @@
+==================================
+R19 
+==================================
+
+! Ativar encaminhamento IPv6
+ipv6 unicast-routing
+
+! Interface Loopback 0
+interface Loopback0
+ ip address 10.18.32.19 255.255.255.255
+ ipv6 address 2001:1018:6004::19/128
+ ipv6 address fe80::19 link-local
+ ipv6 ospf 1 area 0
+!
+! Interface f0/0 (Link Interno -> R18)
+interface FastEthernet0/0
+ description Link to Core R18
+ ip address 10.18.32.6 255.255.255.252
+ ipv6 address 2001:1018:6004:3::2/64
+ ipv6 address fe80::19 link-local
+ ipv6 ospf 1 area 0
+ no shutdown
+!
+! Interface f0/1 (Link Externo -> R20 Datacenter)
+interface FastEthernet0/1
+ description Link to Datacenter R20
+ ip address 10.18.32.9 255.255.255.252
+ ipv6 address 2001:1018:6004:4::1/64
+ ipv6 address fe80::19 link-local
+ ! --- ADICIONADO: Ativar OSPFv3 nesta interface ---
+ ipv6 ospf 1 area 0
+ no shutdown
+
+! OSPFv2 (IPv4)
+router ospf 1
+ router-id 10.18.32.19
+ ! Anunciar Loopback
+ network 10.18.32.19 0.0.0.0 area 0
+ ! Anunciar ligação ao R18
+ network 10.18.32.4 0.0.0.3 area 0
+ ! --- ADICIONADO: Anunciar ligação ao R20 ---
+ network 10.18.32.8 0.0.0.3 area 0
+
+! OSPFv3 (IPv6)
+ipv6 router ospf 1
+ router-id 10.18.32.19
+ ! (As interfaces já foram associadas acima)
+
+! BGP Configuration
+router bgp 6004
+ bgp router-id 10.18.32.19
+ no bgp default ipv4-unicast
+ !
+ ! --- VIZINHO iBGP (R18 - Route Reflector) ---
+ neighbor 10.18.32.18 remote-as 6004
+ neighbor 10.18.32.18 update-source Loopback0
+ neighbor 2001:1018:6004::18 remote-as 6004
+ neighbor 2001:1018:6004::18 update-source Loopback0
+ !
+ ! --- NOTA: Removi o vizinho R20 do BGP ---
+ ! Como agora usas OSPF com o R20, não precisas de eBGP aqui.
+ !
+ ! --- Address Family IPv4 ---
+ address-family ipv4
+  ! Ativar vizinho iBGP
+  neighbor 10.18.32.18 activate
+  neighbor 10.18.32.18 next-hop-self
+  
+  ! Opcional: Redistribuir rotas OSPF no BGP se quiseres que o mundo saiba do R20
+  ! redistribute ospf 1 match internal
+ exit-address-family
+ !
+ ! --- Address Family IPv6 ---
+ address-family ipv6
+  ! Ativar vizinho iBGP
+  neighbor 2001:1018:6004::18 activate
+  neighbor 2001:1018:6004::18 next-hop-self
+ exit-address-family

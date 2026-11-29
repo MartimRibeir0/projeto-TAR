@@ -1,0 +1,9 @@
+interface loopback0
+ip address 10.2.41.1 255.255.255.255
+
+interface FastEthernet0/0
+ip address 10.2.32.2 255.255.255.252
+
+router ospf 1
+ router-id 10.02.41.1
+ network 10.2.32.0 0.0.0.3 area 0

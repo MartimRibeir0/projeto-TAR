@@ -1,0 +1,3 @@
+Start QEMU with "C:\Program Files\GNS3_TAR\qemu-3.1.0\qemu-system-x86_64w.exe" -name linux-1 -m 256M -smp "cpus=1,sockets=1" -boot "order=c" -drive "file=C:\Users\marti\Desktop\projetoTAR\project-files\qemu\4846f236-8a12-4939-b3dd-cf54d7dc875f\hda_disk.qcow2,if=ide,index=0,media=disk,id=drive0" -uuid 4846f236-8a12-4939-b3dd-cf54d7dc875f -serial "telnet:127.0.0.1:2000,server,nowait" -monitor "tcp:127.0.0.1:59260,server,nowait" -net none -device "e1000,mac=0c:46:f2:36:00:00,netdev=gns3-0" -netdev "socket,id=gns3-0,udp=127.0.0.1:11287,localaddr=127.0.0.1:11286" -nographic
+
+Execution log:

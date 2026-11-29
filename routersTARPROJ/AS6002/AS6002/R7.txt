@@ -1,0 +1,101 @@
+ipv6 unicast-routing
+
+ip vrf cliente_1
+rd 6001:1
+route-target export 6001:1
+route-target import 6001:1
+
+mpls label range 1000 1999
+
+interface loopback0
+ ip address 10.2.31.7 255.255.255.255
+ ipv6 enable
+ ipv6 address 2001:2402:6001::2/128
+ ipv6 address FE80::7 link-local
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0                        
+
+interface fa1/0
+ ip address 10.2.34.5 255.255.255.252
+ ipv6 enable
+ ipv6 address 2001:2402:6002:11::1/64
+ ipv6 address FE80::7 link-local
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0                                     
+
+interface fa0/0
+ ip address 10.2.22.14 255.255.255.252
+ ipv6 enable
+ ipv6 address 2001:2402:220:4::2/64
+ ipv6 address FE80::7 link-local 
+
+
+router ospfv3 1
+
+address-family ipv4 unicast
+router-id 10.2.31.7
+passive-interface loopback0
+
+address-family ipv6 unicast
+router-id 10.2.31.7
+passive-interface loopback0
+
+route-map MED_BACKUP permit 10
+ set metric 150
+
+ipv6 route 2001:2402:6002::/48 Null0
+ip route 10.2.30.0 255.255.255.0 Null0
+
+router bgp 6002
+ bgp router-id 10.2.31.7
+
+ ! iBGP (Com R2, R3, R4 - usando Loopbacks)
+ neighbor 10.2.31.6 remote-as 6002
+ neighbor 10.2.31.6 update-source loopback0
+
+ neighbor 2001:2402:6002::1 remote-as 6002
+ neighbor 2001:2402:6002::1 update-source loopback0
+
+ neighbor 10.2.31.8 remote-as 6002
+ neighbor 10.2.31.8 update-source loopback0
+
+ neighbor 2001:2402:6002::3 remote-as 6002
+ neighbor 2001:2402:6002::3 update-source loopback0
+ 
+ neighbor 10.2.31.9 remote-as 6002
+ neighbor 10.2.31.9 update-source loopback0
+
+ neighbor 2001:2402:6002::4 remote-as 6001
+ neighbor 2001:2402:6002::4 update-source loopback0
+
+ ! eBGP (Com R21 no AS220 - usando o endereço P2P)
+ neighbor 10.2.22.13 remote-as 220
+ neighbor 2001:2402:220:4::1 remote-as 220
+ redistribute static
+ 
+ address-family ipv6
+  neighbor 2001:2402:6002::1 activate
+  neighbor 2001:2402:6002::3 activate
+  neighbor 2001:2402:6002::4 activate
+  neighbor 2001:2402:220:4::1 activate
+  neighbor 2001:2402:220:4::1 route-map MED_BACKUP out
+
+  neighbor 2001:2402:6002::1 next-hop-self
+  neighbor 2001:2402:6002::3 next-hop-self
+  neighbor 2001:2402:6002::4 next-hop-self
+
+redistribute static
+
+ ! Ativação das famílias de endereços
+ address-family ipv4
+  neighbor 10.2.31.6 activate
+  neighbor 10.2.31.8 activate
+  neighbor 10.2.31.9 activate
+  neighbor 10.2.22.13 activate
+  neighbor 10.2.22.13 route-map MED_BACKUP out
+
+  neighbor 10.2.31.6 next-hop-self
+  neighbor 10.2.31.8 next-hop-self
+  neighbor 10.2.31.9 next-hop-self
+
+ exit-address-family

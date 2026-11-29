@@ -1,0 +1,56 @@
+==================================
+R17
+==================================
+
+! Ativar routing IPv6 global
+ipv6 unicast-routing
+
+! Configurar Loopback
+interface Loopback0
+ ip address 10.18.32.17 255.255.255.255
+ ipv6 address FE80::17 link-local
+ ipv6 address 2001:1018:6004::17/128
+ ipv6 ospf 1 area 0
+ exit
+!
+! Configurar Interface Física (ajusta o nome se necessário)
+interface FastEthernet1/0
+ ip address 10.18.32.2 255.255.255.252
+ ipv6 address FE80::17 link-local
+ ipv6 address 2001:1018:6004:2::1/64
+ ipv6 ospf 1 area 0
+ no shutdown
+ exit
+!
+! Configurar OSPF IPv4
+router ospf 1
+ router-id 10.18.32.17
+ network 10.18.32.0 0.0.0.3 area 0
+ network 10.18.32.17 0.0.0.0 area 0
+ exit
+!
+! Configurar OSPF IPv6
+ipv6 router ospf 1
+ router-id 10.18.32.17
+ exit
+!
+! Configurar BGP
+router bgp 6004
+ bgp router-id 10.18.32.17
+ bgp log-neighbor-changes
+ no bgp default ipv4-unicast
+ neighbor 10.18.32.18 remote-as 6004
+ neighbor 10.18.32.18 update-source Loopback0
+ neighbor 2001:1018:6004::18 remote-as 6004
+ neighbor 2001:1018:6004::18 update-source Loopback0
+ !
+ address-family ipv4
+  network 10.18.32.17 mask 255.255.255.255
+  neighbor 10.18.32.18 activate
+ exit-address-family
+ !
+ address-family ipv6
+  network 2001:1018:6004::17/128
+  neighbor 2001:1018:6004::18 activate
+ exit-address-family
+!

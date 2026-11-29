@@ -1,0 +1,94 @@
+ipv6 unicast-routing
+
+ip vrf cliente_1
+rd 6001:1
+route-target export 6001:1
+route-target import 6001:1
+
+mpls label range 3000 3999
+
+interface loopback0
+ ip address 10.2.31.9 255.255.255.255
+ ipv6 enable
+ ipv6 address 2001:2402:6002::4/128
+ ipv6 address FE80::9 link-local
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0 
+
+
+interface loopback1
+ip vrf forwarding cliente_1
+ip address 10.2.31.25 255.255.255.255                     
+
+interface fa0/0
+ ip address 10.2.34.10 255.255.255.252
+ ipv6 enable
+ ipv6 address 2001:2402:6002:12::2/64
+ ipv6 address FE80::9 link-local
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0 
+                         
+
+interface fa0/1
+ ip vrf forwarding cliente_1
+ ip address 10.2.32.13 255.255.255.252
+ospfv3 2 ipv4 area 0
+ 
+
+router ospfv3 1
+
+address-family ipv4 unicast
+router-id 10.2.31.9
+passive-interface loopback0
+
+address-family ipv6 unicast
+router-id 10.2.31.9
+passive-interface loopback0
+
+address-family ipv4 unicast vrf cliente_1
+router-id 10.2.31.9
+redistribute bgp 6002 subnet
+
+
+router bgp 6002
+ bgp router-id 10.2.31.9
+
+ ! iBGP (Com R2, R3, R4 - usando Loopbacks)
+ neighbor 10.2.31.6 remote-as 6002
+ neighbor 10.2.31.6 update-source loopback0
+
+ neighbor 2001:2402:6002::1 remote-as 6002
+ neighbor 2001:2402:6002::1 update-source loopback0
+
+ neighbor 10.2.31.7 remote-as 6002
+ neighbor 10.2.31.7 update-source loopback0
+
+ neighbor 2001:2402:6002::2 remote-as 6002
+ neighbor 2001:2402:6002::2 update-source loopback0
+ 
+ neighbor 10.2.31.8 remote-as 6002
+ neighbor 10.2.31.8 update-source loopback0
+
+ neighbor 2001:2402:6002::3 remote-as 6002
+ neighbor 2001:2402:6002::3 update-source loopback0
+ 
+ address-family ipv6
+  neighbor 2001:2402:6002::1 activate
+  neighbor 2001:2402:6002::2 activate
+  neighbor 2001:2402:6002::3 activate
+
+ ! Ativação das famílias de endereços
+ address-family ipv4
+  neighbor 10.2.31.6 activate
+  neighbor 10.2.31.7 activate
+  neighbor 10.2.31.8 activate
+
+address-family vpnv4
+ neighbor 10.2.31.8 activate
+ neighbor 10.2.31.8 send-community extended
+
+address-family ipv4 vrf cliente_1
+ network 10.2.31.25 mask 255.255.255.255
+ redistribute ospf 1
+ exit-address-family
+

@@ -1,0 +1,43 @@
+==================================
+R22
+==================================
+
+
+ipv6 unicast-routing
+
+! 2. Configurar a Interface f1/0 (Ligação ao R16)
+interface FastEthernet1/0
+description Link to R16 (AS 6004)
+! O teu IP é o .9 (o vizinho R16 é o .10)
+ip address 10.18.22.9 255.255.255.252
+! IPv6 retirado da tabela
+ipv6 address 2001:1018:221:5::1/64
+no shutdown
+exit
+
+! 3. Configurar eBGP (AS 221)
+router bgp 221
+bgp router-id 10.18.22.9
+no bgp default ipv4-unicast
+
+! --- Vizinho IPv4 (R16) ---
+neighbor 10.18.22.10 remote-as 6004
+ 
+! --- Vizinho IPv6 (R16) ---
+! Assumindo que o R16 será o ::2 nesta nova sub-rede IPv6
+neighbor 2001:1018:221:4::2 remote-as 6004
+
+! --- Address Family IPv4 ---
+address-family ipv4
+neighbor 10.18.22.10 activate
+! (Opcional) Anunciar a rede de ligação
+network 10.18.22.8 mask 255.255.255.252
+exit-address-family
+
+! --- Address Family IPv6 ---
+address-family ipv6
+neighbor 2001:1018:221:4::2 activate
+network 2001:1018:221:4::/64
+exit-address-family
+end
+write memory

@@ -1,0 +1,41 @@
+==================================
+R24
+==================================
+
+ipv6 unicast-routing
+
+! 2. Configurar Interface de Ligação ao AS6004 (R16)
+interface FastEthernet0/1
+ description Link to R16 (AS6004)
+ ! IP Corrigido para a rede 10.18.22.12/30
+ ip address 10.18.22.13 255.255.255.252
+ ipv6 address 2001:1018:222:4::1/64
+ no shutdown
+ exit
+
+! 3. Configurar BGP
+router bgp 222
+ ! É boa prática o Router-ID ser igual a uma interface ativa
+ bgp router-id 10.18.22.13
+ no bgp default ipv4-unicast
+
+ ! --- Vizinho IPv4 (R16) ---
+ ! Vizinho na rede correta (.22.14)
+ neighbor 10.18.22.14 remote-as 6004
+ 
+ ! --- Vizinho IPv6 (R16) ---
+ neighbor 2001:1018:222:4::2 remote-as 6004
+
+ ! --- Família IPv4 ---
+ address-family ipv4
+  neighbor 10.18.22.14 activate
+  ! Anunciar a rede de ligação (link-net)
+  network 10.18.22.12 mask 255.255.255.252
+ exit-address-family
+
+ ! --- Família IPv6 ---
+ address-family ipv6
+  neighbor 2001:1018:222:4::2 activate
+  network 2001:1018:222:4::/64
+ exit-address-family
+end

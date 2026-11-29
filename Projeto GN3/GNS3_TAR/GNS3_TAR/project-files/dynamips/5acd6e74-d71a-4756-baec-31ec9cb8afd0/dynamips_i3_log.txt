@@ -1,0 +1,52 @@
+Dec 23 10:14:08.999 HYPERVISOR: Release 0.2.14-x86/Windows (tag 2014092320)
+Dec 23 10:14:08.999 HYPERVISOR: Started on IP = localhost, TCP port = 64639.
+Dec 23 10:14:09.513 HYPERVISOR: exec_cmd: hypervisor version 
+Dec 23 10:14:09.514 HYPERVISOR: exec_cmd: hypervisor working_dir C:\Users\marti\Desktop\projetoTAR\project-files\dynamips 
+Dec 23 10:14:09.514 GENERAL: working_dir=C:\Users\marti\Desktop\projetoTAR\project-files\dynamips
+Dec 23 10:14:09.514 HYPERVISOR: exec_cmd: hypervisor working_dir C:\Users\marti\Desktop\projetoTAR\project-files\dynamips\1093fb8b-796c-4d98-b2d1-3a3c00194820 
+Dec 23 10:14:09.526 GENERAL: working_dir=C:\Users\marti\Desktop\projetoTAR\project-files\dynamips\1093fb8b-796c-4d98-b2d1-3a3c00194820
+Dec 23 10:14:09.526 HYPERVISOR: exec_cmd: vm create R2 6 c7200 
+Dec 23 10:14:09.527 VM: VM R2 created.
+Dec 23 10:14:09.528 HYPERVISOR: exec_cmd: vm set_con_tcp_port R2 5005 
+Dec 23 10:14:09.528 HYPERVISOR: exec_cmd: c7200 get_mac_addr R2 
+Dec 23 10:14:09.528 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:09.528 HYPERVISOR: exec_cmd: vm slot_add_binding R2 0 0 C7200-IO-FE 
+Dec 23 10:14:09.529 HYPERVISOR: exec_cmd: vm set_disk0 R2 0 
+Dec 23 10:14:09.529 HYPERVISOR: exec_cmd: vm set_exec_area R2 64 
+Dec 23 10:14:09.530 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:09.530 HYPERVISOR: exec_cmd: vm set_idle_pc R2 0x60189224 
+Dec 23 10:14:09.531 HYPERVISOR: exec_cmd: vm set_ios R2 C:/Users/marti/Desktop/TAR/c7200-adventerprisek9-mz.152-4.M10/c7200-adventerprisek9-mz.152-4.M10.image 
+Dec 23 10:14:09.531 HYPERVISOR: exec_cmd: c7200 set_mac_addr R2 ca06.dd50.0000 
+Dec 23 10:14:09.531 HYPERVISOR: exec_cmd: vm set_nvram R2 512 
+Dec 23 10:14:09.531 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:09.531 HYPERVISOR: exec_cmd: vm slot_remove_binding R2 0 0 
+Dec 23 10:14:09.532 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:09.532 HYPERVISOR: exec_cmd: vm slot_add_binding R2 0 0 C7200-IO-2FE 
+Dec 23 10:14:09.532 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:09.532 HYPERVISOR: exec_cmd: vm slot_add_binding R2 1 0 PA-2FE-TX 
+Dec 23 10:14:09.532 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:09.532 HYPERVISOR: exec_cmd: vm slot_add_binding R2 2 0 PA-2FE-TX 
+Dec 23 10:14:20.362 HYPERVISOR: exec_cmd: nio create_udp udp-add90e0e-25ad-4ad6-bcb2-be72ce786c62 11002 127.0.0.1 11003 
+Dec 23 10:14:20.825 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R2 2 0 udp-add90e0e-25ad-4ad6-bcb2-be72ce786c62 
+Dec 23 10:14:20.825 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:21.151 HYPERVISOR: exec_cmd: nio create_udp udp-4bb14dcb-e27d-4039-b0d1-f730af6b79a7 11008 127.0.0.1 11009 
+Dec 23 10:14:21.158 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R2 1 0 udp-4bb14dcb-e27d-4039-b0d1-f730af6b79a7 
+Dec 23 10:14:21.158 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 10:14:22.966 HYPERVISOR: exec_cmd: nio create_udp udp-abbddaa4-3eef-45ca-9d2a-091b90cf76b4 11044 127.0.0.1 11045 
+Dec 23 10:14:22.969 HYPERVISOR: exec_cmd: vm slot_add_nio_binding R2 0 0 udp-abbddaa4-3eef-45ca-9d2a-091b90cf76b4 
+Dec 23 10:14:22.969 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 11:30:03.613 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 11:30:03.613 HYPERVISOR: exec_cmd: vm extract_config R2 
+Dec 23 12:32:09.680 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 23 12:32:09.681 HYPERVISOR: exec_cmd: vm extract_config R2 
+Dec 24 17:43:40.091 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 24 17:43:40.092 HYPERVISOR: exec_cmd: vm extract_config R2 
+Dec 24 17:43:42.618 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 24 17:43:42.619 HYPERVISOR: exec_cmd: vm extract_config R2 
+Dec 24 17:43:42.937 HYPERVISOR: exec_cmd: vm get_status R2 
+Dec 24 17:43:42.940 HYPERVISOR: exec_cmd: vm extract_config R2 
+Dec 24 17:43:42.941 HYPERVISOR: exec_cmd: vm delete R2 
+Dec 24 17:43:42.942 VM: VM R2 destroyed.
+Dec 24 17:43:42.943 HYPERVISOR: exec_cmd: hypervisor stop 
+Dec 24 17:43:43.311 HYPERVISOR: Stopped.
+Dec 24 17:43:43.311 GENERAL: reset done.

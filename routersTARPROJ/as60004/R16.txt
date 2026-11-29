@@ -1,0 +1,133 @@
+==================================
+R16 
+==================================
+
+! Ativar encaminhamento IPv6
+ipv6 unicast-routing
+
+! ------------------------------------------
+! INTERFACES
+! ------------------------------------------
+
+! Interface Loopback 0
+interface Loopback0
+ ip address 10.18.31.16 255.255.255.255
+ ipv6 address 2001:1018:6004::16/128
+ ipv6 address fe80::16 link-local
+!
+
+! Interface f0/0 (Link Externo -> R22 AS 221)
+interface FastEthernet0/0
+ description Link to R22 (AS221)
+ ! IP Corrigido para .10 (Rede 10.18.22.8/30)
+ ip address 10.18.22.10 255.255.255.252
+ ! IPv6 na rede :5 (conforme o teu snippet)
+ ipv6 address 2001:1018:221:5::2/64
+ ipv6 address fe80::16 link-local
+ no shutdown
+!
+
+! Interface f0/1 (Link Externo -> R24 AS 222)
+interface FastEthernet0/1
+ description Link to R24 (AS222)
+ ip address 10.18.22.14 255.255.255.252
+ ipv6 address 2001:1018:222:4::2/64
+ ipv6 address fe80::16 link-local
+ no shutdown
+!
+
+! Interface f1/0 (Link Interno -> R18)
+interface FastEthernet1/0
+ description Link to Core R18
+ ip address 10.18.31.1 255.255.255.252
+ ipv6 address 2001:1018:6004:1::1/64
+ ipv6 address fe80::16 link-local
+ no shutdown
+
+
+! ------------------------------------------
+! OSPF (IGP - Caminho de Volta)
+! ------------------------------------------
+
+! OSPFv2 (IPv4)
+router ospf 1
+ router-id 10.18.31.16
+ 
+ ! Redes Internas
+ network 10.18.31.16 0.0.0.0 area 0
+ network 10.18.31.0 0.0.0.3 area 0
+ 
+ ! Rede do Link R24 (Para o R20 saber voltar)
+ network 10.18.22.12 0.0.0.3 area 0
+ 
+ ! --- ADICIONADO: Rede do Link R22 (Para o R20 saber voltar) ---
+ network 10.18.22.8 0.0.0.3 area 0
+ 
+ ! Não enviar pacotes OSPF para fora
+ passive-interface FastEthernet0/0
+ passive-interface FastEthernet0/1
+!
+
+! OSPFv3 (IPv6)
+ipv6 router ospf 1
+ router-id 10.18.31.16
+ interface Loopback0
+  ipv6 ospf 1 area 0
+ interface FastEthernet1/0
+  ipv6 ospf 1 area 0
+
+
+! ------------------------------------------
+! BGP (AS 6004 - Caminho de Ida)
+! ------------------------------------------
+
+router bgp 6004
+ bgp router-id 10.18.31.16
+ no bgp default ipv4-unicast
+
+ ! --- VIZINHO iBGP (R18 - Route Reflector) ---
+ neighbor 10.18.32.18 remote-as 6004
+ neighbor 10.18.32.18 update-source Loopback0
+ neighbor 2001:1018:6004::18 remote-as 6004
+ neighbor 2001:1018:6004::18 update-source Loopback0
+ 
+ ! --- VIZINHO eBGP (R22 - AS 221) ---
+ ! Corrigido para o novo IP do R22 (.9) e IPv6 (:5::1)
+ neighbor 10.18.22.9 remote-as 221
+ neighbor 2001:1018:221:5::1 remote-as 221
+ 
+ ! --- VIZINHO eBGP (R24 - AS 222) ---
+ neighbor 10.18.22.13 remote-as 222
+ neighbor 2001:1018:222:4::1 remote-as 222
+ 
+ ! --- Address Family IPv4 ---
+ address-family ipv4
+  ! Ativar iBGP
+  neighbor 10.18.32.18 activate
+  neighbor 10.18.32.18 next-hop-self
+  
+  ! Ativar R22 (Corrigido)
+  neighbor 10.18.22.9 activate
+  
+  ! Ativar R24
+  neighbor 10.18.22.13 activate
+  
+  ! Enviar rotas OSPF (Internas) para fora
+  redistribute ospf 1 match internal external 1 external 2
+ exit-address-family
+
+ ! --- Address Family IPv6 ---
+ address-family ipv6
+  ! Ativar iBGP
+  neighbor 2001:1018:6004::18 activate
+  neighbor 2001:1018:6004::18 next-hop-self
+  
+  ! Ativar R22 (Corrigido para rede :5)
+  neighbor 2001:1018:221:5::1 activate
+  
+  ! Ativar R24
+  neighbor 2001:1018:222:4::1 activate
+ exit-address-family
+
+end
+write
